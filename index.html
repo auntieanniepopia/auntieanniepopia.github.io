@@ -153,13 +153,32 @@ h2 { font: 400 1.6rem/1.15 var(--display); color: var(--red); }
 }
 .field textarea { min-height: 84px; resize: vertical; }
 .field [aria-invalid="true"] { border-color: var(--red); }
+.ways { min-width: 0; margin: 18px 0 0; padding: 0; border: 0; }
+.ways legend { padding: 0; font-weight: 600; }
+.way {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 8px;
+  padding: 13px 14px;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  cursor: pointer;
+}
+.way:has(input:checked) { border-color: var(--red); background: #fff4f1; }
+.ways[aria-invalid="true"] .way { border-color: var(--red); }
+.way input { flex: none; width: 22px; height: 22px; margin: 1px 0 0; accent-color: var(--red); }
+.way b, .way small { display: block; }
+.way small { color: var(--muted); font-size: .95rem; line-height: 1.4; }
 .error { margin-top: 6px; color: var(--red); font-size: .95rem; font-weight: 600; }
 
 .lines { list-style: none; margin: 12px 0 0; padding: 0; }
 .lines li { display: flex; justify-content: space-between; gap: 14px; padding: 9px 0; border-bottom: 1px dashed var(--line); }
 .lines .rm, .sum b { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .empty { margin-top: 12px; color: var(--muted); }
-.sum { display: flex; justify-content: space-between; align-items: baseline; margin-top: 12px; font-weight: 600; }
+.sum { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; margin-top: 12px; font-weight: 600; }
+.sum > :last-child { text-align: right; }
 .sum b { font: 400 1.25rem/1.2 var(--display); }
 .sum.big b { color: var(--red); font-size: 1.9rem; }
 
@@ -182,6 +201,7 @@ h2 { font: 400 1.6rem/1.15 var(--display); color: var(--red); }
 .btn.whatsapp { background: #11733f; }
 .btn.plain { background: none; color: var(--red); border: 2px solid var(--line); }
 .fine { margin-top: 12px; color: var(--muted); font-size: .95rem; }
+.place { margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--line); white-space: pre-line; overflow-wrap: anywhere; }
 footer { padding: 4px 0 28px; color: var(--muted); text-align: center; }
 footer a { color: var(--red); font-weight: 600; }
 
@@ -261,7 +281,7 @@ footer a { color: var(--red); font-weight: 600; }
   <div id="order">
     <section aria-labelledby="menu-title">
       <h2 id="menu-title">Choose your popia</h2>
-      <p class="hint">Prices are per jar. Tap + to add a jar.</p>
+      <p class="hint">Prices are per jar, before any delivery charge. Tap + to add a jar.</p>
       <div class="menu" id="menu"></div>
     </section>
 
@@ -278,6 +298,25 @@ footer a { color: var(--red); font-weight: 600; }
           <input id="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="17" placeholder="012-345 6789" aria-describedby="phone-error">
         </label>
         <p class="error" id="phone-error" hidden>Please type a phone number, e.g. 012-345 6789.</p>
+        <fieldset class="ways" id="way" role="radiogroup" aria-labelledby="way-title" aria-describedby="way-error">
+          <legend id="way-title">Delivery or self pick-up?</legend>
+          <label class="way">
+            <input type="radio" name="way" value="Delivery" autocomplete="off">
+            <span><b>Delivery</b><small>The charge depends on distance.</small></span>
+          </label>
+          <label class="way">
+            <input type="radio" name="way" value="Self pick-up" autocomplete="off">
+            <span><b>Self pick-up</b><small id="pickup-name"></small><small id="pickup-address"></small></span>
+          </label>
+        </fieldset>
+        <p class="error" id="way-error" hidden>Please choose delivery or self pick-up.</p>
+        <div id="address-box" hidden>
+          <label class="field">
+            <span>Delivery address</span>
+            <textarea id="address" autocomplete="street-address" maxlength="300" aria-describedby="address-error"></textarea>
+          </label>
+          <p class="error" id="address-error" hidden>Please type your delivery address.</p>
+        </div>
         <label class="field">
           <span>Notes <small>(optional)</small></span>
           <textarea id="notes" maxlength="500"></textarea>
@@ -289,14 +328,15 @@ footer a { color: var(--red); font-weight: 600; }
         <p class="empty" id="empty">No popia chosen yet.</p>
         <ul class="lines" id="lines"></ul>
         <p class="sum"><span>Total jars</span><b id="sum-jars">0</b></p>
-        <p class="sum big"><span>Total</span><b id="sum-money">RM0</b></p>
+        <p class="sum big"><span id="sum-label">Total</span><b id="sum-money">RM0</b></p>
+        <p class="sum" id="sum-charge" hidden><span>Delivery charge</span><span>Depends on distance</span></p>
         <p class="error" id="cart-error" role="alert" hidden>Please choose at least 1 jar.</p>
         <button class="btn" id="send" type="submit">Send order</button>
         <div id="send-error" role="alert" hidden>
           <p class="error">We couldn't confirm that your order was sent. Please send it to Auntie Annie on WhatsApp instead.</p>
           <a class="btn whatsapp" id="error-whatsapp" target="_blank" rel="noopener">Send on WhatsApp</a>
         </div>
-        <p class="fine">Auntie Annie will WhatsApp you to confirm pickup or delivery, and payment.</p>
+        <p class="fine" id="sum-fine"></p>
       </section>
     </form>
   </div>
@@ -308,9 +348,11 @@ footer a { color: var(--red); font-weight: 600; }
     <div class="panel">
       <ul class="lines" id="thanks-lines" style="margin-top:0"></ul>
       <p class="sum"><span>Total jars</span><b id="thanks-jars"></b></p>
-      <p class="sum big"><span>Total</span><b id="thanks-money"></b></p>
+      <p class="sum big"><span id="thanks-label">Total</span><b id="thanks-money"></b></p>
+      <p class="sum" id="thanks-charge" hidden><span>Delivery charge</span><span>Depends on distance</span></p>
+      <p class="place" id="thanks-place"></p>
     </div>
-    <p class="fine">Auntie Annie will WhatsApp you to confirm pickup or delivery, and payment.</p>
+    <p class="fine" id="thanks-fine"></p>
     <button class="btn plain" id="again" type="button">Make another order</button>
   </section>
 
@@ -332,7 +374,13 @@ footer a { color: var(--red); font-weight: 600; }
 // If a price changes, also change it in the Sheet (Totals tab) and on the Google Form.
 const WHATSAPP = "60169256988";
 const FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSfRYJpxwwFWeTwK9h3YQUcQMQd-M28IbvdgO_gK5ibmeYW6rw/formResponse";
-const FIELDS = { name: "entry.691523312", phone: "entry.2002469870", notes: "entry.1398630181" };
+const FIELDS = {
+  name: "entry.691523312", phone: "entry.2002469870", notes: "entry.1398630181",
+  way: "entry.414568986", address: "entry.1317614917"
+};
+// If the pick-up place changes, also change it in the Google Form description.
+const PICKUP_NAME = "REUNION DINER 團圆饭店";
+const PICKUP_ADDRESS = "Lot 10157 Jalan Pujut 7, Off Pujut-Lutong Road, 98000 Miri, Sarawak";
 const POPIA = [
   { name: "Cheese",             type: "Normal", price: 20, field: "entry.1944269620", img: "cheese-normal" },
   { name: "Cheese",             type: "Roll",   price: 25, field: "entry.1357606717", img: "cheese-roll" },
@@ -426,7 +474,11 @@ $("menu").addEventListener("focusout", e => {
   if (e.target.matches("input")) e.target.value = qty[e.target.closest(".card").dataset.i];
 });
 
-$("next").addEventListener("click", () => $("details").scrollIntoView());
+// First tap goes to the details. If they are already on screen, it goes to the order summary.
+$("next").addEventListener("click", () => {
+  const atDetails = $("details").getBoundingClientRect().top < 100;
+  (atDetails ? $("details").lastElementChild : $("details")).scrollIntoView();
+});
 
 // Hide the total bar once the order summary (with the same totals) is on screen.
 new IntersectionObserver(([entry]) => {
@@ -439,18 +491,45 @@ function showError(id, bad) {
   $(id).setAttribute("aria-invalid", bad);
   return bad;
 }
-$("name").addEventListener("input", () => showError("name", false));
-$("phone").addEventListener("input", () => showError("phone", false));
+["name", "phone", "address"].forEach(id => $(id).addEventListener("input", () => showError(id, false)));
+
+// ----- Delivery or self pick-up -----
+$("pickup-name").textContent = PICKUP_NAME;
+$("pickup-address").textContent = PICKUP_ADDRESS;
+
+function chosenWay() {
+  const choice = document.querySelector('input[name="way"]:checked');
+  return choice ? choice.value : "";
+}
+
+// Shows the right total label and message in the order summary ("sum") or thank-you screen ("thanks").
+function showWay(area) {
+  const way = chosenWay();
+  $(area + "-label").textContent = way === "Delivery" ? "Total before delivery" : "Total";
+  $(area + "-charge").hidden = way !== "Delivery";
+  $(area + "-fine").textContent =
+    way === "Delivery" ? "Auntie Annie will WhatsApp you to confirm the delivery charge and payment."
+    : way === "Self pick-up" ? "Auntie Annie will WhatsApp you to confirm pick-up and payment."
+    : "Auntie Annie will WhatsApp you to confirm your order and payment.";
+}
+
+$("way").addEventListener("change", () => {
+  showError("way", false);
+  $("address-box").hidden = chosenWay() !== "Delivery";
+  showWay("sum");
+});
 
 function whatsappLink() {
   const { jars, rm } = totals();
+  const delivery = chosenWay() === "Delivery";
   const notes = $("notes").value.trim();
   const text = [
     "Hi Auntie Annie, this is my popia order:",
     "",
     ...POPIA.flatMap((p, i) => qty[i] ? [`${qty[i]} x ${label(p)} (${money(qty[i] * p.price)})`] : []),
     "",
-    `Total: ${jarText(jars)}, ${money(rm)}`,
+    `Total: ${jarText(jars)}, ${money(rm)}${delivery ? " (before delivery charge)" : ""}`,
+    delivery ? `Delivery to: ${$("address").value.trim()}` : `Self pick-up at ${PICKUP_NAME}`,
     `Name: ${$("name").value.trim()}`,
     `WhatsApp: ${$("phone").value.trim()}`,
     ...(notes ? [`Notes: ${notes}`] : [])
@@ -467,6 +546,10 @@ $("details").addEventListener("submit", async e => {
 
   const noName = showError("name", !name);
   const badPhone = showError("phone", !PHONE_OK.test(phone));
+  const way = chosenWay();
+  const address = $("address").value.trim();
+  const noWay = showError("way", !way);
+  const noAddress = showError("address", way === "Delivery" && !address);
   if (!totals().jars) {
     $("cart-error").hidden = false;
     $("menu-title").scrollIntoView();
@@ -474,10 +557,14 @@ $("details").addEventListener("submit", async e => {
   }
   if (noName) return $("name").focus();
   if (badPhone) return $("phone").focus();
+  if (noWay) return $("way").querySelector("input").focus();
+  if (noAddress) return $("address").focus();
 
   const order = new URLSearchParams();
   order.set(FIELDS.name, name);
   order.set(FIELDS.phone, phone);
+  order.set(FIELDS.way, way);
+  if (way === "Delivery") order.set(FIELDS.address, address);
   POPIA.forEach((p, i) => { if (qty[i]) order.set(p.field, qty[i]); });
   const notes = $("notes").value.trim();
   if (notes) order.set(FIELDS.notes, notes);
@@ -508,6 +595,10 @@ function showThanks(name) {
   $("thanks-jars").textContent = jars.toLocaleString("en-MY");
   $("thanks-money").textContent = money(rm);
   fillLines($("thanks-lines"));
+  showWay("thanks");
+  $("thanks-place").textContent = chosenWay() === "Delivery"
+    ? `Delivery to:\n${$("address").value.trim()}`
+    : `Self pick-up at:\n${PICKUP_NAME}\n${PICKUP_ADDRESS}`;
   $("order").hidden = true;
   $("thanks").hidden = false;
   $("bar").classList.add("away");
@@ -525,6 +616,7 @@ $("again").addEventListener("click", () => {
 });
 
 refresh();
+showWay("sum");
 </script>
 </body>
 </html>
