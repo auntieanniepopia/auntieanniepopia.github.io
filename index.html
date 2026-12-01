@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Auntie Annie Popia: Chinese New Year Orders</title>
 <meta name="description" content="Crispy, crunchy popia for Chinese New Year. Choose your jars and send your order.">
-<meta name="theme-color" content="#8f0d15">
+<meta name="theme-color" content="#7a0a12">
 <meta property="og:title" content="Auntie Annie Popia">
 <meta property="og:description" content="Crispy, crunchy popia for Chinese New Year. Choose your jars and send your order.">
 <meta property="og:type" content="website">
@@ -18,342 +18,335 @@
 <style>
 :root {
   color-scheme: light;
-  --red-deep: #7a0a12;
+  --deep: #7a0a12;
   --red: #b5121b;
-  --gold: #e2a93b;
-  --gold-soft: #f6d88f;
-  --cream: #fff6e3;
+  --gold: #dda23a;
+  --soft: #f6d88f;
+  --cream: #fff4dc;
   --paper: #fffdf8;
   --ink: #3b1412;
-  --muted: #86584c;
-  --line: #efd9b1;
+  --muted: #7b4d42;
+  --line: #ecd3a6;
   --display: "Caprasimo", Georgia, serif;
 }
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+html { scroll-padding: 12px 0 130px; }
 body {
   margin: 0;
+  padding-bottom: 110px; /* The script sets this to match the total bar. */
   background: var(--cream);
   color: var(--ink);
   font: 400 17px/1.45 "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
-  padding-bottom: calc(92px + env(safe-area-inset-bottom));
 }
-h1, h2, p { margin: 0; }
+h1, h2, h3, p, dl, dd { margin: 0; }
 button, input, textarea { font: inherit; color: inherit; }
-button { cursor: pointer; }
+button { cursor: pointer; touch-action: manipulation; } /* Quick taps on + don't zoom the page. */
 [hidden] { display: none !important; }
-:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+:focus-visible { outline: 3px solid #1f5fbf; outline-offset: 2px; }
 .wrap { width: min(1060px, 100% - 32px); margin-inline: auto; }
+.narrow { max-width: 600px; margin-inline: auto; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; padding: 0; }
+.preview { position: sticky; top: 0; z-index: 9; padding: 8px 16px; background: #123f73; color: #fff; font-size: .95rem; font-weight: 600; text-align: center; }
 
 /* Header */
-.hero {
-  position: relative;
-  overflow: hidden;
+.hero, .mini, .thanks-card {
   color: #fff;
   background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='28' viewBox='0 0 56 28'%3E%3Cg fill='none' stroke='%23f6d88f' stroke-opacity='.13'%3E%3Ccircle cx='28' cy='28' r='26'/%3E%3Ccircle cx='28' cy='28' r='17'/%3E%3Ccircle cx='28' cy='28' r='8'/%3E%3Ccircle cx='0' cy='14' r='26'/%3E%3Ccircle cx='56' cy='14' r='26'/%3E%3C/g%3E%3C/svg%3E"),
-    radial-gradient(circle at 25% 40%, #c8202a, var(--red-deep) 78%);
-  border-bottom: 5px solid var(--gold);
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='28'%3E%3Cg fill='none' stroke='%23f6d88f' stroke-opacity='.16'%3E%3Ccircle cx='28' cy='28' r='26'/%3E%3Ccircle cx='28' cy='28' r='17'/%3E%3Ccircle cx='28' cy='28' r='8'/%3E%3Ccircle cx='0' cy='14' r='26'/%3E%3Ccircle cx='56' cy='14' r='26'/%3E%3C/g%3E%3C/svg%3E"),
+    radial-gradient(circle at 25% 40%, #c8202a, var(--deep) 80%);
 }
-.hero .wrap {
-  display: grid;
-  grid-template-columns: 42% 1fr;
-  align-items: center;
-  gap: 14px;
-}
-.hero .auntie {
-  display: block;
-  width: calc(100% + 16px);
-  height: auto;
-  margin-left: -16px;
-  align-self: end;
-}
+.hero { overflow: hidden; }
+.hero .wrap { display: grid; grid-template: 100% / 106px 1fr; gap: 12px; align-items: center; height: 148px; }
+.hero .auntie { display: block; width: 132px; height: auto; margin-left: -22px; align-self: start; }
 .hero .logo { display: block; width: 100%; max-width: 400px; height: auto; }
-.hero h1 {
-  margin-top: 12px;
-  color: var(--gold-soft);
-  font: 400 clamp(1.5rem, 5.6vw, 3.1rem)/1.08 var(--display);
-  text-wrap: balance;
-}
-.hero p { margin-top: 8px; font-size: clamp(.95rem, 2.4vw, 1.2rem); }
+.hero h1 { margin-top: 9px; color: var(--soft); font: 400 clamp(.85rem, 4.5vw, 1.02rem)/1.15 var(--display); text-align: center; text-wrap: balance; }
+.hero p { display: none; }
+.mini { display: none; padding: 10px; }
+.mini img { display: block; height: 46px; width: auto; margin: 0 auto; }
+body:not([data-step="1"]) .hero { display: none; }
+body:not([data-step="1"]) .mini { display: block; }
+.scallop { height: 13px; background: radial-gradient(circle at 12px 0, var(--deep) 9px, var(--gold) 9.5px 12px, transparent 12.5px) 0 0 / 24px 13px repeat-x; }
 
-/* Menu */
-main { padding-top: 26px; }
-h2 { font: 400 1.6rem/1.15 var(--display); color: var(--red); }
-.hint { margin: 4px 0 16px; color: var(--muted); }
-.menu {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-}
-.card {
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
+/* Steps */
+.steps { display: flex; max-width: 520px; margin: 0 auto; padding: 8px 10px 6px; list-style: none; }
+.steps li { position: relative; flex: 1; text-align: center; }
+.steps li + li::before { content: ""; position: absolute; top: 18px; right: calc(50% + 21px); left: calc(-50% + 21px); height: 3px; border-radius: 3px; background: var(--line); }
+.steps .done + li::before { background: var(--gold); }
+.steps button { position: relative; width: 100%; padding: 2px 0; border: 0; border-radius: 12px; background: none; color: var(--muted); font-size: .92rem; font-weight: 600; }
+.steps button:disabled { cursor: default; }
+.steps b { display: grid; place-items: center; width: 34px; height: 34px; margin: 0 auto 4px; border: 2px solid var(--line); border-radius: 50%; background: var(--paper); font: 400 1.05rem/1 var(--display); }
+.steps .now button { color: var(--red); }
+.steps .now b, .steps .done b { border-color: var(--gold); background: var(--red); color: #fff; box-shadow: 0 0 0 3px #f9e3b4; }
+.steps .done button { text-decoration: underline; text-underline-offset: 3px; }
+body[data-step="thanks"] nav { display: none; }
+
+/* Gold frames */
+.card, .panel {
+  border: 2px solid var(--gold);
+  border-radius: 24px;
   background: var(--paper);
-  border: 2px solid var(--line);
-  border-radius: 18px;
-  transition: border-color .2s, box-shadow .2s;
+  box-shadow: inset 0 0 0 4px var(--paper), inset 0 0 0 5px var(--line), 0 6px 16px rgb(122 10 18 / .09);
 }
-.card.on { border-color: var(--red); box-shadow: 0 6px 18px rgb(181 18 27 / .18); }
-.card.wide { grid-column: 1 / -1; }
-.card img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
-.card.wide img { aspect-ratio: 16 / 8; }
-.card .body { display: flex; flex: 1; flex-direction: column; gap: 10px; padding: 11px 11px 12px; }
-.card .name { font-weight: 700; line-height: 1.2; }
-.card .type { display: block; color: var(--muted); font-size: .92rem; font-weight: 500; }
-.card .price { margin-top: auto; color: var(--red); font: 400 1.3rem/1 var(--display); }
 
-.stepper {
-  display: grid;
-  grid-template-columns: 44px 1fr 44px;
-  align-items: center;
-  background: var(--cream);
+/* Step 1: menu */
+.hint { margin: 4px 0 26px; color: var(--muted); text-align: center; }
+.kept { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; margin: -10px 0 30px; padding: 10px 10px 10px 16px; border-radius: 16px; background: #fbe3bb; font-weight: 600; }
+.menu { display: grid; gap: 32px; }
+.card { position: relative; padding: 27px 11px 12px; }
+.plaque {
+  position: absolute;
+  top: -19px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 5px 24px 6px;
+  border: 2px solid var(--gold);
   border-radius: 999px;
+  background: linear-gradient(#c8202a, var(--deep));
+  box-shadow: inset 0 0 0 2px #8f0d15, inset 0 0 0 3px rgb(246 216 143 / .6);
+  color: #fff3cf;
+  font: 400 1.2rem/1.2 var(--display);
+  white-space: nowrap;
 }
-.stepper button {
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: var(--red);
-  color: #fff;
-  font-size: 1.5rem;
-  line-height: 1;
-}
-.stepper button:disabled { background: #ecd6b4; color: #a98460; cursor: default; }
-.stepper input {
-  width: 100%;
-  min-width: 0;
-  height: 44px;
-  padding: 0;
-  border: 0;
-  border-radius: 12px;
-  background: none;
-  font-weight: 700;
-  font-size: 1.15rem;
-  text-align: center;
-  font-variant-numeric: tabular-nums;
-}
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
+.single { display: grid; grid-template-columns: 1.12fr 1fr; gap: 12px; align-items: center; }
+.card img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 15px; }
+.choice.on img { box-shadow: 0 0 0 3px var(--red); }
+.kind { display: flex; align-items: baseline; justify-content: space-between; margin: 9px 3px 8px; font-size: 1.1rem; font-weight: 700; }
+.kind .price { color: var(--red); font: 400 1.18rem/1 var(--display); }
+.single .kind { justify-content: center; }
+.single .price { font-size: 1.5rem; }
+.control { height: 48px; }
+.add, .qty { width: 100%; height: 48px; border-radius: 999px; }
+.add { padding: 0; border: 2px solid var(--red); background: #fff; color: var(--red); font-size: 1.08rem; font-weight: 700; }
+.qty { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; padding: 2px; background: #fbe3bb; }
+.qty button { width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: var(--red); color: #fff; font-size: 1.5rem; line-height: 1; }
+.qty button:disabled { background: #dcb98a; color: #6e4b33; cursor: default; }
+.qty input { width: 100%; min-width: 0; height: 44px; padding: 0; border: 0; border-radius: 10px; background: none; font-size: 1.2rem; font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; }
+.clear-row { min-height: 48px; margin-top: 22px; text-align: center; }
 
-/* Details */
-.details { display: grid; gap: 22px; margin: 34px auto; scroll-margin-top: 12px; }
-.panel { background: var(--paper); border: 2px solid var(--line); border-radius: 22px; padding: 20px 18px; }
+/* Small outlined buttons */
+.small { min-height: 46px; padding: 8px 18px; border: 2px solid var(--line); border-radius: 999px; background: #fff; color: var(--red); font-weight: 700; }
+.small:disabled { opacity: .55; cursor: default; }
+
+/* Step 2: details */
+.panel { margin: 8px 0 18px; padding: 20px 18px; }
+.panel h2, .panel h3 { color: var(--red); font: 400 1.5rem/1.15 var(--display); }
+h2:focus { outline: none; }
 .field { display: block; margin-top: 14px; }
-.field span { display: block; margin-bottom: 5px; font-weight: 600; }
-.field small { color: var(--muted); font-size: .9rem; font-weight: 400; }
-.field input, .field textarea {
-  width: 100%;
-  min-height: 50px;
-  padding: 12px 14px;
-  border: 2px solid var(--line);
-  border-radius: 12px;
-  background: #fff;
-}
+.field > span { display: block; margin-bottom: 5px; font-weight: 600; }
+.field small { color: var(--muted); font-size: .93rem; font-weight: 400; }
+.field input, .field textarea { width: 100%; min-height: 52px; padding: 12px 14px; border: 2px solid #c9a873; border-radius: 12px; background: #fff; }
 .field textarea { min-height: 84px; resize: vertical; }
 .field [aria-invalid="true"] { border-color: var(--red); }
 .ways { min-width: 0; margin: 18px 0 0; padding: 0; border: 0; }
 .ways legend { padding: 0; font-weight: 600; }
-.way {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  margin-top: 8px;
-  padding: 13px 14px;
-  border: 2px solid var(--line);
-  border-radius: 12px;
-  background: #fff;
-  cursor: pointer;
-}
-.way:has(input:checked) { border-color: var(--red); background: #fff4f1; }
+.way { display: flex; align-items: flex-start; gap: 12px; margin-top: 8px; padding: 13px 14px; border: 2px solid #c9a873; border-radius: 14px; background: #fff; cursor: pointer; }
+.way:has(input:checked) { border-color: var(--red); background: #fff1ed; }
 .ways[aria-invalid="true"] .way { border-color: var(--red); }
 .way input { flex: none; width: 22px; height: 22px; margin: 1px 0 0; accent-color: var(--red); }
 .way b, .way small { display: block; }
 .way small { color: var(--muted); font-size: .95rem; line-height: 1.4; }
-.error { margin-top: 6px; color: var(--red); font-size: .95rem; font-weight: 600; }
+.error { margin-top: 6px; color: var(--red); font-size: .97rem; font-weight: 600; }
 
-.lines { list-style: none; margin: 12px 0 0; padding: 0; }
+/* Step 3 and thank you: summary */
+.head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.lines { margin: 10px 0 0; padding: 0; list-style: none; }
 .lines li { display: flex; justify-content: space-between; gap: 14px; padding: 9px 0; border-bottom: 1px dashed var(--line); }
-.lines .rm, .sum b { font-variant-numeric: tabular-nums; white-space: nowrap; }
-.empty { margin-top: 12px; color: var(--muted); }
-.sum { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; margin-top: 12px; font-weight: 600; }
+.lines .rm, .sum b { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.sum { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; margin-top: 11px; font-weight: 600; }
 .sum > :last-child { text-align: right; }
 .sum b { font: 400 1.25rem/1.2 var(--display); }
 .sum.big b { color: var(--red); font-size: 1.9rem; }
-
-.btn {
-  display: block;
-  width: 100%;
-  min-height: 54px;
-  margin-top: 16px;
-  padding: 13px 18px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--red);
-  color: #fff;
-  font-weight: 700;
-  font-size: 1.1rem;
-  text-align: center;
-  text-decoration: none;
-}
-.btn:disabled { opacity: .6; cursor: default; }
-.btn.whatsapp { background: #11733f; }
-.btn.plain { background: none; color: var(--red); border: 2px solid var(--line); }
-.fine { margin-top: 12px; color: var(--muted); font-size: .95rem; }
-.place { margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--line); white-space: pre-line; overflow-wrap: anywhere; }
-footer { padding: 4px 0 28px; color: var(--muted); text-align: center; }
-footer a { color: var(--red); font-weight: 600; }
-
-/* Total bar */
-.bar {
-  position: fixed;
-  inset: auto 0 0;
-  z-index: 5;
-  padding: 12px 0 calc(12px + env(safe-area-inset-bottom));
-  background: var(--red-deep);
-  border-top: 3px solid var(--gold);
-  color: #fff;
-  transition: transform .25s;
-}
-.bar.away { transform: translateY(110%); visibility: hidden; }
-.bar .wrap { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
-.bar .totals { display: flex; align-items: baseline; gap: 14px; font-variant-numeric: tabular-nums; }
-.bar .jars { font-weight: 600; white-space: nowrap; }
-.bar .money { color: var(--gold-soft); font: 400 1.75rem/1 var(--display); white-space: nowrap; }
-.bar button {
-  min-height: 48px;
-  padding: 0 28px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--gold-soft);
-  color: var(--red-deep);
-  font-weight: 700;
-}
-.bar button:disabled { background: #a8474c; color: #f3d3d0; cursor: default; }
+.facts > div { margin-top: 11px; }
+.facts dt { color: var(--muted); font-size: .95rem; }
+.facts dd { font-weight: 600; white-space: pre-line; overflow-wrap: anywhere; }
+.btn { display: block; width: 100%; min-height: 58px; padding: 15px 18px; border: 0; border-radius: 999px; color: #fff; font-size: 1.18rem; font-weight: 700; line-height: 1.4; text-align: center; text-decoration: none; }
+.btn.whatsapp { margin-top: 16px; background: #11733f; }
+.fine { margin-top: 12px; color: var(--muted); text-align: center; text-wrap: balance; }
 
 /* Thank you */
-.thanks { max-width: 560px; margin: 30px auto; }
-.thanks h2 { font-size: 2rem; overflow-wrap: anywhere; }
-.thanks h2:focus { outline: none; }
-.thanks > p { margin-top: 8px; }
-.thanks .panel { margin-top: 18px; }
+.thanks-card { overflow: hidden; margin: 12px 0 18px; padding: 0 20px 22px; border: 2px solid var(--gold); border-radius: 24px; box-shadow: inset 0 0 0 4px var(--deep), inset 0 0 0 5px rgb(246 216 143 / .7); text-align: center; }
+.thanks-card img { display: block; width: 150px; height: 150px; margin: 14px auto 0; object-fit: cover; object-position: 50% 12%; border: 3px solid var(--gold); border-radius: 50%; }
+.thanks-card h2 { margin-top: 12px; color: var(--soft); font: 400 1.9rem/1.12 var(--display); overflow-wrap: anywhere; }
+.thanks-card p { margin-top: 8px; }
+.thanks-card .whatsapp { border: 2px solid var(--soft); }
+.again { display: block; margin: 18px auto 0; }
+footer { padding: 26px 0 24px; color: var(--muted); text-align: center; }
+footer a { display: inline-block; padding: 6px 2px; color: var(--red); font-weight: 600; }
 
-@media (max-width: 480px) {
-  .bar .totals { flex-direction: column; gap: 2px; }
-  .bar .jars { font-size: .95rem; line-height: 1.2; }
-}
+/* Total bar */
+.bar { position: fixed; right: 0; bottom: 0; left: 0; z-index: 5; padding: 11px 0 calc(11px + env(safe-area-inset-bottom)); border-top: 3px solid var(--gold); background: var(--deep); color: #fff; }
+.bar .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 10px; }
+.bar-note { flex: 1 0 100%; color: #fff; font-weight: 600; }
+.bar-note button { min-height: 44px; margin-left: 8px; padding: 6px 16px; border: 2px solid var(--soft); border-radius: 999px; background: none; color: var(--soft); font-weight: 700; }
+.totals span { display: block; font-variant-numeric: tabular-nums; }
+.jars { font-size: .95rem; font-weight: 600; line-height: 1.2; }
+.money { color: var(--soft); font: 400 1.7rem/1.1 var(--display); }
+.moves { display: flex; gap: 8px; margin-left: auto; }
+.moves button { min-height: 50px; padding: 0 22px; border: 2px solid var(--soft); border-radius: 999px; background: var(--soft); color: var(--deep); font-weight: 700; }
+.moves #send { padding: 0 18px; }
+.moves .back { padding: 0 14px; background: none; color: var(--soft); }
+.moves button:disabled { opacity: .55; cursor: default; }
+.bar :focus-visible, .thanks-card :focus-visible { outline-color: #fff; }
+
 @media (max-width: 359px) {
-  .card .body { padding-inline: 8px; }
-  .stepper { grid-template-columns: 38px 1fr 38px; }
-  .stepper button { width: 38px; height: 38px; }
-  .stepper input { height: 38px; font-size: 1.05rem; }
+  .card { padding-inline: 9px; }
+  .pair { gap: 8px; }
+  .kind { margin-inline: 1px; font-size: 1rem; }
+  .kind .price { font-size: 1.05rem; }
+  .single .price { font-size: 1.4rem; }
+  .qty { grid-template-columns: 40px minmax(0, 1fr) 40px; }
+  .qty button { width: 40px; }
+  .qty input { font-size: 1.05rem; }
+  .jars { font-size: .88rem; }
+  .money { font-size: 1.45rem; }
+  .moves { gap: 6px; }
+  .moves button, .moves #send { padding: 0 11px; }
+  .moves .back { padding: 0 8px; }
 }
 @media (min-width: 760px) {
-  .hero .wrap { grid-template-columns: 300px 1fr; gap: 40px; }
-  .hero .auntie { width: 100%; margin-left: 0; }
-  .menu { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
-  .card.wide { grid-column: span 2; }
-  .card.wide img { aspect-ratio: 33 / 10; object-position: 50% 45%; }
-  .details { grid-template-columns: 1fr 1fr; align-items: start; }
+  .hero .wrap { grid-template-columns: 250px 1fr; gap: 40px; height: 270px; }
+  .hero .auntie { width: 250px; margin-left: 0; }
+  .hero h1 { margin-top: 14px; font-size: 2.5rem; text-align: left; }
+  .hero p { display: block; margin-top: 6px; font-size: 1.15rem; }
+  .steps { padding-block: 14px 8px; }
+  .menu { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 42px 22px; }
+  .card { grid-column: span 3; padding: 32px 18px 18px; }
+  .card.one { grid-column: span 2; }
+  .pair { gap: 18px; }
   .panel { padding: 26px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  * { transition: none !important; }
 }
 </style>
 </head>
-<body>
+<body data-step="1">
 
-<header class="hero">
-  <div class="wrap">
-    <img class="auntie" src="auntie.webp" width="388" height="525" alt="Auntie Annie smiling with a thumbs up">
-    <div>
-      <img class="logo" src="logo.webp" width="521" height="142" alt="Auntie Annie">
-      <h1>Chinese New Year popia</h1>
-      <p>Crispy, crunchy, irresistible!</p>
+<p class="preview" id="preview" hidden>Preview only. Nothing will be sent.</p>
+
+<header>
+  <div class="hero">
+    <div class="wrap">
+      <img class="auntie" src="auntie.webp" width="388" height="525" alt="Auntie Annie smiling with a thumbs up">
+      <div>
+        <img class="logo" src="logo.webp" width="521" height="142" alt="Auntie Annie">
+        <h1>Chinese New Year popia</h1>
+        <p>Crispy, crunchy, irresistible!</p>
+      </div>
     </div>
   </div>
+  <div class="mini"><img src="logo.webp" width="521" height="142" alt="Auntie Annie"></div>
+  <div class="scallop"></div>
 </header>
 
+<nav aria-label="Order steps">
+  <ol class="steps" id="steps">
+    <li><button type="button" data-go="1" data-name="Choose"><b aria-hidden="true">1</b>Choose</button></li>
+    <li><button type="button" data-go="2" data-name="Details"><b aria-hidden="true">2</b>Details</button></li>
+    <li><button type="button" data-go="3" data-name="Check &amp; send"><b aria-hidden="true">3</b>Check &amp; send</button></li>
+  </ol>
+</nav>
+
 <main class="wrap">
-  <div id="order">
-    <section aria-labelledby="menu-title">
-      <h2 id="menu-title">Choose your popia</h2>
-      <p class="hint">Prices are per jar, before any delivery charge. Tap + to add a jar.</p>
-      <div class="menu" id="menu"></div>
-    </section>
+  <section data-panel="1" aria-labelledby="title-1">
+    <h2 class="sr" id="title-1" tabindex="-1">Choose your popia</h2>
+    <p class="hint">Prices are per jar, before any delivery charge.</p>
+    <div class="kept" id="kept" hidden>
+      <span>Your jars from last time are still here.</span>
+      <button class="small" type="button" data-clear>Clear order</button>
+    </div>
+    <div class="menu" id="menu"></div>
+    <div class="clear-row"><button class="small" id="clear" type="button" data-clear hidden>Clear order</button></div>
+  </section>
 
-    <form class="details" id="details" novalidate>
-      <section class="panel" aria-labelledby="details-title">
-        <h2 id="details-title">Your details</h2>
-        <label class="field">
-          <span>Name</span>
-          <input id="name" autocomplete="name" maxlength="80" aria-describedby="name-error">
+  <section class="narrow" data-panel="2" aria-labelledby="title-2" hidden>
+    <form class="panel" id="details" novalidate>
+      <h2 id="title-2" tabindex="-1">Your details</h2>
+      <label class="field">
+        <span>Name</span>
+        <input id="name" autocomplete="name" maxlength="80" aria-describedby="name-error">
+      </label>
+      <p class="error" id="name-error" hidden>Please type your name.</p>
+      <label class="field">
+        <span>WhatsApp number</span>
+        <input id="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="17" placeholder="012-345 6789" aria-describedby="phone-error">
+      </label>
+      <p class="error" id="phone-error" hidden>Please type a phone number, e.g. 012-345 6789.</p>
+      <fieldset class="ways" id="way" role="radiogroup" aria-labelledby="way-title" aria-describedby="way-error">
+        <legend id="way-title">Delivery or self pick-up?</legend>
+        <label class="way">
+          <input type="radio" name="way" value="Delivery" autocomplete="off">
+          <span><b>Delivery</b><small>The charge depends on distance.</small></span>
         </label>
-        <p class="error" id="name-error" hidden>Please type your name.</p>
-        <label class="field">
-          <span>WhatsApp number</span>
-          <input id="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="17" placeholder="012-345 6789" aria-describedby="phone-error">
+        <label class="way">
+          <input type="radio" name="way" value="Self pick-up" autocomplete="off">
+          <span><b>Self pick-up</b><small id="pickup-name"></small><small id="pickup-address"></small></span>
         </label>
-        <p class="error" id="phone-error" hidden>Please type a phone number, e.g. 012-345 6789.</p>
-        <fieldset class="ways" id="way" role="radiogroup" aria-labelledby="way-title" aria-describedby="way-error">
-          <legend id="way-title">Delivery or self pick-up?</legend>
-          <label class="way">
-            <input type="radio" name="way" value="Delivery" autocomplete="off">
-            <span><b>Delivery</b><small>The charge depends on distance.</small></span>
-          </label>
-          <label class="way">
-            <input type="radio" name="way" value="Self pick-up" autocomplete="off">
-            <span><b>Self pick-up</b><small id="pickup-name"></small><small id="pickup-address"></small></span>
-          </label>
-        </fieldset>
-        <p class="error" id="way-error" hidden>Please choose delivery or self pick-up.</p>
-        <div id="address-box" hidden>
-          <label class="field">
-            <span>Delivery address</span>
-            <textarea id="address" autocomplete="street-address" maxlength="300" aria-describedby="address-error"></textarea>
-          </label>
-          <p class="error" id="address-error" hidden>Please type your delivery address.</p>
-        </div>
+      </fieldset>
+      <p class="error" id="way-error" hidden>Please choose delivery or self pick-up.</p>
+      <div id="address-box" hidden>
         <label class="field">
-          <span>Notes <small>(optional)</small></span>
-          <textarea id="notes" maxlength="500"></textarea>
+          <span>Delivery address</span>
+          <textarea id="address" autocomplete="street-address" maxlength="300" aria-describedby="address-error"></textarea>
         </label>
-      </section>
-
-      <section class="panel" aria-labelledby="summary-title">
-        <h2 id="summary-title">Your order</h2>
-        <p class="empty" id="empty">No popia chosen yet.</p>
-        <ul class="lines" id="lines"></ul>
-        <p class="sum"><span>Total jars</span><b id="sum-jars">0</b></p>
-        <p class="sum big"><span id="sum-label">Total</span><b id="sum-money">RM0</b></p>
-        <p class="sum" id="sum-charge" hidden><span>Delivery charge</span><span>Depends on distance</span></p>
-        <p class="error" id="cart-error" role="alert" hidden>Please choose at least 1 jar.</p>
-        <button class="btn" id="send" type="submit">Send order</button>
-        <div id="send-error" role="alert" hidden>
-          <p class="error">We couldn't confirm that your order was sent. Please send it to Auntie Annie on WhatsApp instead.</p>
-          <a class="btn whatsapp" id="error-whatsapp" target="_blank" rel="noopener">Send on WhatsApp</a>
-        </div>
-        <p class="fine" id="sum-fine"></p>
-      </section>
+        <p class="error" id="address-error" hidden>Please type your delivery address.</p>
+      </div>
+      <label class="field">
+        <span>Notes <small>(optional)</small></span>
+        <textarea id="notes" maxlength="500"></textarea>
+      </label>
+      <button class="sr" type="submit" tabindex="-1" aria-hidden="true">Next</button>
     </form>
-  </div>
+  </section>
 
-  <section class="thanks" id="thanks" hidden>
-    <h2 id="thanks-title" tabindex="-1"></h2>
-    <p>One last step: tap the green button, then press send in WhatsApp, so Auntie Annie gets your order there too.</p>
-    <a class="btn whatsapp" id="thanks-whatsapp" target="_blank" rel="noopener">Send on WhatsApp</a>
+  <section class="narrow" data-panel="3" aria-labelledby="title-3" hidden>
+    <h2 class="sr" id="title-3" tabindex="-1">Check your order, then send it</h2>
+    <p class="hint">Check everything, then tap <b>Send order</b>.</p>
+    <div class="panel" id="send-error" role="alert" hidden>
+      <p class="error">We couldn't confirm that your order was sent, but it may have gone through. Please don't tap Send order again. Send it to Auntie Annie on WhatsApp instead.</p>
+      <a class="btn whatsapp" id="error-whatsapp" target="_blank" rel="noopener">Send on WhatsApp</a>
+    </div>
     <div class="panel">
-      <ul class="lines" id="thanks-lines" style="margin-top:0"></ul>
+      <div class="head">
+        <h3>Your order</h3>
+        <button class="small change" type="button" data-go="1" aria-label="Change your order">Change</button>
+      </div>
+      <ul class="lines" id="sum-lines"></ul>
+      <p class="sum"><span>Total jars</span><b id="sum-jars"></b></p>
+      <p class="sum big"><span id="sum-label">Total</span><b id="sum-money"></b></p>
+      <p class="sum" id="sum-charge" hidden><span>Delivery charge</span><span>Depends on distance</span></p>
+    </div>
+    <div class="panel">
+      <div class="head">
+        <h3>Your details</h3>
+        <button class="small change" type="button" data-go="2" aria-label="Change your details">Change</button>
+      </div>
+      <dl class="facts">
+        <div><dt>Name</dt><dd id="check-name"></dd></div>
+        <div><dt>WhatsApp number</dt><dd id="check-phone"></dd></div>
+        <div><dt id="check-way"></dt><dd id="check-place"></dd></div>
+        <div id="check-notes-row"><dt>Notes</dt><dd id="check-notes"></dd></div>
+      </dl>
+    </div>
+    <p class="fine">After that, you'll send it to Auntie Annie on WhatsApp too.</p>
+    <p class="fine" id="sum-fine"></p>
+  </section>
+
+  <section class="narrow" data-panel="thanks" aria-labelledby="title-thanks" hidden>
+    <div class="thanks-card">
+      <img src="auntie.webp" width="388" height="525" alt="">
+      <h2 id="title-thanks" tabindex="-1"></h2>
+      <p>One last step: tap the green button, then press send in WhatsApp, so Auntie Annie gets your order there too.</p>
+      <a class="btn whatsapp" id="thanks-whatsapp" target="_blank" rel="noopener">Send on WhatsApp</a>
+    </div>
+    <div class="panel">
+      <h3>Your order</h3>
+      <ul class="lines" id="thanks-lines"></ul>
       <p class="sum"><span>Total jars</span><b id="thanks-jars"></b></p>
       <p class="sum big"><span id="thanks-label">Total</span><b id="thanks-money"></b></p>
       <p class="sum" id="thanks-charge" hidden><span>Delivery charge</span><span>Depends on distance</span></p>
-      <p class="place" id="thanks-place"></p>
+      <dl class="facts"><div><dt id="thanks-way"></dt><dd id="thanks-place"></dd></div></dl>
     </div>
     <p class="fine" id="thanks-fine"></p>
-    <button class="btn plain" id="again" type="button">Make another order</button>
+    <button class="small again" id="again" type="button">Make another order</button>
   </section>
 
   <footer>Questions? WhatsApp <a href="https://wa.me/60169256988" target="_blank" rel="noopener">016-925 6988</a></footer>
@@ -361,11 +354,18 @@ footer a { color: var(--red); font-weight: 600; }
 
 <div class="bar" id="bar" role="region" aria-label="Order total">
   <div class="wrap">
+    <p class="bar-note" id="bar-error" role="alert" hidden>Please add at least 1 jar first.</p>
+    <p class="bar-note" id="bar-cleared" role="status" hidden>Order cleared. <button type="button" id="undo">Undo</button></p>
     <div class="totals" aria-live="polite">
-      <span class="jars" id="bar-jars">0 jars</span>
-      <span class="money" id="bar-money">RM0</span>
+      <span class="jars" id="bar-jars"></span>
+      <span class="money" id="bar-money"></span>
+      <span class="jars" id="bar-extra" hidden>before delivery</span>
     </div>
-    <button type="button" id="next" disabled>Next</button>
+    <div class="moves">
+      <button class="back" id="back" type="button" hidden>Back</button>
+      <button id="next" type="button">Next</button>
+      <button id="send" type="button" hidden>Send order</button>
+    </div>
   </div>
 </div>
 
@@ -392,41 +392,339 @@ const POPIA = [
   { name: "Nestum",             type: "Roll",   price: 25, field: "entry.1205972508", img: "nestum-roll" },
   { name: "Seaweed",            type: "",       price: 22, field: "entry.1311432297", img: "seaweed" },
   { name: "Salted Egg Seaweed", type: "",       price: 25, field: "entry.344380137",  img: "salted-egg-seaweed" },
-  { name: "Chicken Floss",      type: "",       price: 48, field: "entry.1137415236", img: "chicken-floss", wide: true }
+  { name: "Chicken Floss",      type: "",       price: 48, field: "entry.1137415236", img: "chicken-floss" }
 ];
 const MAX_JARS = 999; // The Google Form accepts up to 3 digits.
 const PHONE_OK = /^[+]?[0-9][0-9 -]{8,15}$/; // Same rule as the Google Form.
+const KEEP_HOURS = 24; // How long chosen jars stay on the customer's phone if they don't send the order.
 
-// ----- Page -----
+// Safety lock: a copy opened on a computer (not the real https website) never sends
+// orders or opens WhatsApp, so it is safe to try.
+const PREVIEW = location.protocol !== "https:" || ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
+
 const $ = id => document.getElementById(id);
-const qty = POPIA.map(() => 0);
 const label = p => p.type ? `${p.name} ${p.type}` : p.name;
 const money = n => "RM" + n.toLocaleString("en-MY");
 const jarText = n => `${n.toLocaleString("en-MY")} ${n === 1 ? "jar" : "jars"}`;
 
-$("menu").innerHTML = POPIA.map((p, i) => `
-  <article class="card${p.wide ? " wide" : ""}" data-i="${i}">
-    <img src="${p.img}.webp" alt="" ${i > 3 ? 'loading="lazy"' : ""}>
-    <div class="body">
-      <div class="name">${p.name}${p.type ? `<span class="type">${p.type}</span>` : ""}</div>
-      <div class="price">${money(p.price)}</div>
-      <div class="stepper" role="group" aria-label="${label(p)}, ${money(p.price)} per jar">
-        <button type="button" data-step="-1" aria-label="Remove one jar of ${label(p)}" disabled>&minus;</button>
-        <input inputmode="numeric" maxlength="3" value="0" autocomplete="off" aria-label="Jars of ${label(p)}">
-        <button type="button" data-step="1" aria-label="Add one jar of ${label(p)}">+</button>
+const qty = POPIA.map(() => 0);
+let step = 1;         // 1, 2, 3 or "thanks"
+let sending = false;
+let sent = false;
+let undoJars = null;
+
+// Next and Send order share the same place. After each step opens, taps on them are
+// ignored for a moment, so a quick extra tap can't send the order by accident.
+const TAP_PAUSE = 1000;
+let readyAt = 0;
+const tooSoon = () => performance.now() < readyAt;
+
+// ----- Menu -----
+const choice = (p, i) => `
+  <img src="${p.img}.webp" alt="" ${i > 3 ? 'loading="lazy"' : ""}>
+  <div>
+    <p class="kind">${p.type ? `<span>${p.type}</span>` : ""}<span class="price">${money(p.price)}</span></p>
+    <div class="control">
+      <button class="add" type="button" data-change="1" aria-label="Add ${label(p)}, ${money(p.price)}">Add</button>
+      <div class="qty" role="group" aria-label="${label(p)}" hidden>
+        <button type="button" data-change="-1" aria-label="Remove one jar of ${label(p)}">&minus;</button>
+        <input inputmode="numeric" maxlength="3" autocomplete="off" aria-label="Jars of ${label(p)}">
+        <button type="button" data-change="1" aria-label="Add one jar of ${label(p)}">+</button>
       </div>
     </div>
-  </article>`).join("");
+  </div>`;
 
+$("menu").innerHTML = [...new Set(POPIA.map(p => p.name))].map(name => {
+  const choices = POPIA.map((p, i) => ({ p, i })).filter(c => c.p.name === name);
+  const one = choices.length === 1;
+  return `<article class="card${one ? " one" : ""}"><h3 class="plaque">${name}</h3>${one
+    ? `<div class="choice single" data-i="${choices[0].i}">${choice(choices[0].p, choices[0].i)}</div>`
+    : `<div class="pair">${choices.map(c => `<div class="choice" data-i="${c.i}">${choice(c.p, c.i)}</div>`).join("")}</div>`
+  }</article>`;
+}).join("");
+
+const choiceBox = i => document.querySelector(`.choice[data-i="${i}"]`);
+
+// Shows Add for 0 jars, or minus, number, plus for 1 or more.
+// While someone is typing a number, the box stays as it is.
+function showQty(i, typing) {
+  const box = choiceBox(i);
+  if (!typing) {
+    box.querySelector("input").value = qty[i];
+    box.querySelector(".add").hidden = qty[i] > 0;
+    box.querySelector(".qty").hidden = qty[i] === 0;
+  }
+  box.querySelector('.qty [data-change="-1"]').disabled = qty[i] === 0;
+  box.querySelector('.qty [data-change="1"]').disabled = qty[i] === MAX_JARS;
+  box.classList.toggle("on", qty[i] > 0);
+}
+
+function setQty(i, value, typing) {
+  qty[i] = Math.min(MAX_JARS, Math.max(0, value || 0));
+  undoJars = null;
+  $("bar-cleared").hidden = true;
+  showQty(i, typing);
+  saveJars();
+  refresh();
+}
+
+$("menu").addEventListener("click", e => {
+  const button = e.target.closest("[data-change]");
+  if (!button) return;
+  const box = button.closest(".choice");
+  const i = Number(box.dataset.i);
+  const before = qty[i];
+  const wasAdd = button.classList.contains("add");
+  setQty(i, before + Number(button.dataset.change));
+  // The tapped button may now be hidden, so move the keyboard focus to its replacement.
+  if (wasAdd) {
+    const controls = box.querySelector(".qty");
+    // A double tap on Add must not press minus or open the keyboard.
+    controls.style.pointerEvents = "none";
+    setTimeout(() => { controls.style.pointerEvents = ""; }, 400);
+    controls.querySelector('[data-change="1"]').focus({ preventScroll: true });
+  } else if (!qty[i]) box.querySelector(".add").focus({ preventScroll: true });
+});
+$("menu").addEventListener("input", e => {
+  e.target.value = e.target.value.replace(/\D/g, "");
+  setQty(Number(e.target.closest(".choice").dataset.i), parseInt(e.target.value, 10), true);
+});
+$("menu").addEventListener("keydown", e => { if (e.key === "Enter" && e.target.matches("input")) e.target.blur(); });
+$("menu").addEventListener("focusin", e => { if (e.target.matches("input")) e.target.select(); });
+$("menu").addEventListener("focusout", e => {
+  // An empty box becomes 0. It only changes back to Add later, so the next tap still works.
+  if (e.target.matches("input")) e.target.value = qty[e.target.closest(".choice").dataset.i];
+});
+
+// ----- Totals -----
 function totals() {
   let jars = 0, rm = 0;
   POPIA.forEach((p, i) => { jars += qty[i]; rm += qty[i] * p.price; });
   return { jars, rm };
 }
 
-function fillLines(list) {
-  list.replaceChildren(...POPIA.flatMap((p, i) => {
-    if (!qty[i]) return [];
+function refresh() {
+  const { jars, rm } = totals();
+  $("bar-jars").textContent = jarText(jars);
+  $("bar-money").textContent = money(rm);
+  $("bar-extra").hidden = chosenWay() !== "Delivery";
+  $("clear").hidden = jars === 0;
+  if (jars) $("bar-error").hidden = true;
+  fitBar();
+}
+
+// Keeps the end of the page clear of the total bar, whatever its height.
+function fitBar() {
+  document.body.style.paddingBottom = `${$("bar").offsetHeight + 8}px`;
+}
+// Older phones don't have ResizeObserver. They still update each time the totals do.
+if (window.ResizeObserver) new ResizeObserver(fitBar).observe($("bar"));
+
+// ----- Remember the jars (numbers only) on this phone -----
+const STORE = "popia-jars";
+
+function saveJars() {
+  try {
+    const jars = {};
+    POPIA.forEach((p, i) => { if (qty[i]) jars[p.img] = qty[i]; });
+    if (Object.keys(jars).length) localStorage.setItem(STORE, JSON.stringify({ time: Date.now(), jars }));
+    else localStorage.removeItem(STORE);
+  } catch { /* Private browsing can block this. Ordering still works. */ }
+}
+
+function forgetJars() {
+  try { localStorage.removeItem(STORE); } catch { /* Nothing was saved. */ }
+}
+
+function loadJars() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORE));
+    if (!saved || !saved.jars || !(Date.now() - saved.time < KEEP_HOURS * 3600000)) {
+      forgetJars();
+      return;
+    }
+    POPIA.forEach((p, i) => {
+      const n = saved.jars[p.img];
+      if (Number.isInteger(n) && n > 0 && n <= MAX_JARS) qty[i] = n;
+    });
+  } catch { forgetJars(); }
+}
+
+// ----- Clear order, with Undo -----
+document.querySelectorAll("[data-clear]").forEach(button => button.addEventListener("click", () => {
+  const before = [...qty];
+  POPIA.forEach((_, i) => setQty(i, 0));
+  undoJars = before;
+  $("kept").hidden = true;
+  $("bar-cleared").hidden = false;
+  $("undo").focus({ preventScroll: true });
+}));
+$("undo").addEventListener("click", () => {
+  const before = undoJars;
+  if (before) before.forEach((n, i) => setQty(i, n));
+  $("next").focus({ preventScroll: true });
+});
+
+// ----- Details -----
+$("pickup-name").textContent = PICKUP_NAME;
+$("pickup-address").textContent = PICKUP_ADDRESS;
+
+function chosenWay() {
+  const picked = document.querySelector('input[name="way"]:checked');
+  return picked ? picked.value : "";
+}
+
+function details() {
+  return {
+    name: $("name").value.trim(),
+    phone: $("phone").value.trim(),
+    way: chosenWay(),
+    address: chosenWay() === "Delivery" ? $("address").value.trim() : "",
+    notes: $("notes").value.trim()
+  };
+}
+
+// Lists the boxes that still need fixing, in the order they appear.
+function badDetails() {
+  const d = details();
+  const bad = [];
+  if (!d.name) bad.push("name");
+  if (!PHONE_OK.test(d.phone)) bad.push("phone");
+  if (!d.way) bad.push("way");
+  if (d.way === "Delivery" && !d.address) bad.push("address");
+  return bad;
+}
+
+function showError(id, bad) {
+  $(id + "-error").hidden = !bad;
+  $(id).setAttribute("aria-invalid", bad);
+}
+["name", "phone", "address"].forEach(id => $(id).addEventListener("input", () => showError(id, false)));
+
+function showWay() {
+  $("address-box").hidden = chosenWay() !== "Delivery";
+  refresh();
+}
+$("way").addEventListener("change", () => {
+  showError("way", false);
+  showWay();
+});
+$("details").addEventListener("submit", e => {
+  e.preventDefault();
+  goNext();
+});
+
+// ----- Steps -----
+// Each step is one entry in the browser history, so the phone's Back button goes back
+// one step. Every entry remembers the steps that led to it, e.g. [1, 2, 3].
+history.scrollRestoration = "manual";
+const trail = () => (history.state && history.state.trail) || [1];
+const lastStep = () => trail()[trail().length - 1];
+const replaceStep = n => history.replaceState({ trail: [...trail().slice(0, -1), n] }, "");
+
+// Customers can't reach a step before the earlier ones are ready.
+function allowedStep(wanted) {
+  if (wanted > 1 && !totals().jars) return 1;
+  if (wanted > 2 && badDetails().length) return 2;
+  return wanted;
+}
+
+function showSteps() {
+  document.querySelectorAll("#steps button").forEach(button => {
+    const n = Number(button.dataset.go);
+    const done = n < step;
+    const now = n === step;
+    button.parentElement.className = done ? "done" : now ? "now" : "";
+    button.firstElementChild.textContent = done ? "✓" : n;
+    button.disabled = !done || sending;
+    button.setAttribute("aria-label", button.dataset.name + (done ? ", done. Go back to this step" : ""));
+    if (now) button.setAttribute("aria-current", "step");
+    else button.removeAttribute("aria-current");
+  });
+  document.querySelectorAll(".change, #back").forEach(button => { button.disabled = sending; });
+}
+
+function show(next, moveFocus = true) {
+  step = next;
+  readyAt = performance.now() + TAP_PAUSE;
+  document.body.dataset.step = step;
+  document.querySelectorAll("[data-panel]").forEach(panel => {
+    panel.hidden = panel.dataset.panel !== String(step);
+  });
+  $("back").hidden = step === 1;
+  $("next").hidden = step === 3;
+  $("send").hidden = step !== 3;
+  $("bar").hidden = step === "thanks";
+  $("bar-error").hidden = true;
+  $("bar-cleared").hidden = true;
+  if (step === 1) POPIA.forEach((_, i) => showQty(i));
+  else $("kept").hidden = true;
+  if (step === 3) showCheck();
+  showSteps();
+  refresh();
+  scrollTo(0, 0);
+  if (moveFocus) $("title-" + step).focus({ preventScroll: true });
+}
+
+function goNext() {
+  if (tooSoon()) return;
+  if (step === 1 && !totals().jars) {
+    $("bar-cleared").hidden = true;
+    $("bar-error").hidden = false;
+    return;
+  }
+  if (step === 2) {
+    const bad = badDetails();
+    ["name", "phone", "way", "address"].forEach(id => showError(id, bad.includes(id)));
+    if (bad.length) {
+      (bad[0] === "way" ? $("way").querySelector("input") : $(bad[0])).focus();
+      return;
+    }
+  }
+  if (step !== 1 && step !== 2) return;
+  const next = allowedStep(step + 1);
+  history.pushState({ trail: [...trail(), next] }, "");
+  show(next);
+}
+
+function goBackTo(n) {
+  if (sending || sent) return;
+  const earlier = trail().slice(0, -1).lastIndexOf(n);
+  if (earlier >= 0) {
+    history.go(earlier - (trail().length - 1));
+  } else {
+    replaceStep(n);
+    show(n);
+  }
+}
+
+addEventListener("popstate", () => {
+  if (sent) return; // Keep the thank-you screen, so the same order can't be sent twice.
+  if (sending) { // Stay here until we know if the order was sent.
+    history.pushState({ trail: [...trail(), 3] }, "");
+    return;
+  }
+  const wanted = lastStep();
+  const allowed = allowedStep(wanted);
+  if (allowed !== wanted) replaceStep(allowed);
+  show(allowed);
+});
+
+$("next").addEventListener("click", goNext);
+$("back").addEventListener("click", () => goBackTo(step - 1));
+document.querySelectorAll("[data-go]").forEach(button => {
+  button.addEventListener("click", () => goBackTo(Number(button.dataset.go)));
+});
+
+// ----- Order summary -----
+function fillSummary(area) {
+  const { jars, rm } = totals();
+  const d = details();
+  const delivery = d.way === "Delivery";
+  const list = $(area + "-lines");
+  list.textContent = "";
+  POPIA.forEach((p, i) => {
+    if (!qty[i]) return;
     const li = document.createElement("li");
     const left = document.createElement("span");
     const right = document.createElement("span");
@@ -434,189 +732,128 @@ function fillLines(list) {
     right.textContent = money(qty[i] * p.price);
     right.className = "rm";
     li.append(left, right);
-    return [li];
-  }));
+    list.append(li);
+  });
+  $(area + "-jars").textContent = jars.toLocaleString("en-MY");
+  $(area + "-money").textContent = money(rm);
+  $(area + "-label").textContent = delivery ? "Total before delivery" : "Total";
+  $(area + "-charge").hidden = !delivery;
+  $(area + "-fine").textContent = delivery
+    ? "Auntie Annie will WhatsApp you to confirm the delivery charge and payment."
+    : "Auntie Annie will WhatsApp you to confirm pick-up and payment.";
+  const place = area === "sum" ? "check" : area;
+  $(place + "-way").textContent = delivery ? "Delivery to" : "Self pick-up at";
+  $(place + "-place").textContent = delivery ? d.address : `${PICKUP_NAME}\n${PICKUP_ADDRESS}`;
 }
 
-function refresh() {
-  const { jars, rm } = totals();
-  $("bar-jars").textContent = jarText(jars);
-  $("bar-money").textContent = $("sum-money").textContent = money(rm);
-  $("sum-jars").textContent = jars.toLocaleString("en-MY");
-  $("next").disabled = jars === 0;
-  $("empty").hidden = jars > 0;
-  if (jars) $("cart-error").hidden = true;
-  fillLines($("lines"));
+function showCheck() {
+  const d = details();
+  fillSummary("sum");
+  $("check-name").textContent = d.name;
+  $("check-phone").textContent = d.phone;
+  $("check-notes").textContent = d.notes;
+  $("check-notes-row").hidden = !d.notes;
+  $("send-error").hidden = true;
 }
-
-function setQty(card, value, keepText) {
-  const i = Number(card.dataset.i);
-  qty[i] = Math.min(MAX_JARS, Math.max(0, value || 0));
-  if (!keepText) card.querySelector("input").value = qty[i];
-  card.querySelector('[data-step="-1"]').disabled = qty[i] === 0;
-  card.querySelector('[data-step="1"]').disabled = qty[i] === MAX_JARS;
-  card.classList.toggle("on", qty[i] > 0);
-  refresh();
-}
-
-$("menu").addEventListener("click", e => {
-  const button = e.target.closest("[data-step]");
-  if (!button) return;
-  const card = button.closest(".card");
-  setQty(card, qty[card.dataset.i] + Number(button.dataset.step));
-});
-$("menu").addEventListener("input", e => {
-  e.target.value = e.target.value.replace(/\D/g, "");
-  setQty(e.target.closest(".card"), parseInt(e.target.value, 10), true);
-});
-$("menu").addEventListener("focusin", e => { if (e.target.matches("input")) e.target.select(); });
-$("menu").addEventListener("focusout", e => {
-  if (e.target.matches("input")) e.target.value = qty[e.target.closest(".card").dataset.i];
-});
-
-// First tap goes to the details. If they are already on screen, it goes to the order summary.
-$("next").addEventListener("click", () => {
-  const atDetails = $("details").getBoundingClientRect().top < 100;
-  (atDetails ? $("details").lastElementChild : $("details")).scrollIntoView();
-});
-
-// Hide the total bar once the order summary (with the same totals) is on screen.
-new IntersectionObserver(([entry]) => {
-  $("bar").classList.toggle("away", entry.isIntersecting || !$("thanks").hidden);
-}, { threshold: 0.35 }).observe($("details").lastElementChild);
 
 // ----- Sending -----
-function showError(id, bad) {
-  $(id + "-error").hidden = !bad;
-  $(id).setAttribute("aria-invalid", bad);
-  return bad;
-}
-["name", "phone", "address"].forEach(id => $(id).addEventListener("input", () => showError(id, false)));
-
-// ----- Delivery or self pick-up -----
-$("pickup-name").textContent = PICKUP_NAME;
-$("pickup-address").textContent = PICKUP_ADDRESS;
-
-function chosenWay() {
-  const choice = document.querySelector('input[name="way"]:checked');
-  return choice ? choice.value : "";
-}
-
-// Shows the right total label and message in the order summary ("sum") or thank-you screen ("thanks").
-function showWay(area) {
-  const way = chosenWay();
-  $(area + "-label").textContent = way === "Delivery" ? "Total before delivery" : "Total";
-  $(area + "-charge").hidden = way !== "Delivery";
-  $(area + "-fine").textContent =
-    way === "Delivery" ? "Auntie Annie will WhatsApp you to confirm the delivery charge and payment."
-    : way === "Self pick-up" ? "Auntie Annie will WhatsApp you to confirm pick-up and payment."
-    : "Auntie Annie will WhatsApp you to confirm your order and payment.";
-}
-
-$("way").addEventListener("change", () => {
-  showError("way", false);
-  $("address-box").hidden = chosenWay() !== "Delivery";
-  showWay("sum");
-});
-
 function whatsappLink() {
   const { jars, rm } = totals();
-  const delivery = chosenWay() === "Delivery";
-  const notes = $("notes").value.trim();
+  const d = details();
+  const delivery = d.way === "Delivery";
   const text = [
     "Hi Auntie Annie, this is my popia order:",
     "",
     ...POPIA.flatMap((p, i) => qty[i] ? [`${qty[i]} x ${label(p)} (${money(qty[i] * p.price)})`] : []),
     "",
     `Total: ${jarText(jars)}, ${money(rm)}${delivery ? " (before delivery charge)" : ""}`,
-    delivery ? `Delivery to: ${$("address").value.trim()}` : `Self pick-up at ${PICKUP_NAME}`,
-    `Name: ${$("name").value.trim()}`,
-    `WhatsApp: ${$("phone").value.trim()}`,
-    ...(notes ? [`Notes: ${notes}`] : [])
+    delivery ? `Delivery to: ${d.address}` : `Self pick-up at ${PICKUP_NAME}`,
+    `Name: ${d.name}`,
+    `WhatsApp: ${d.phone}`,
+    ...(d.notes ? [`Notes: ${d.notes}`] : [])
   ].join("\n");
   return `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}`;
 }
 
-$("details").addEventListener("submit", async e => {
-  e.preventDefault();
-  if ($("send").disabled) return;
-  const name = $("name").value.trim();
-  const phone = $("phone").value.trim();
-  $("send-error").hidden = true;
+function buildOrder() {
+  const d = details();
+  const order = new URLSearchParams();
+  order.set(FIELDS.name, d.name);
+  order.set(FIELDS.phone, d.phone);
+  order.set(FIELDS.way, d.way);
+  if (d.way === "Delivery") order.set(FIELDS.address, d.address);
+  POPIA.forEach((p, i) => { if (qty[i]) order.set(p.field, qty[i]); });
+  if (d.notes) order.set(FIELDS.notes, d.notes);
+  return order;
+}
 
-  const noName = showError("name", !name);
-  const badPhone = showError("phone", !PHONE_OK.test(phone));
-  const way = chosenWay();
-  const address = $("address").value.trim();
-  const noWay = showError("way", !way);
-  const noAddress = showError("address", way === "Delivery" && !address);
-  if (!totals().jars) {
-    $("cart-error").hidden = false;
-    $("menu-title").scrollIntoView();
+// Google doesn't let other websites read its reply, so this only fails when the
+// connection fails. The WhatsApp step afterwards is the backup.
+function postOrder(order, signal) {
+  if (PREVIEW) return new Promise(done => setTimeout(done, 600));
+  return fetch(FORM_URL, { method: "POST", mode: "no-cors", body: order, signal });
+}
+
+$("send").addEventListener("click", async () => {
+  if (sending || sent || step !== 3 || tooSoon()) return;
+  const allowed = allowedStep(3);
+  if (allowed !== 3) {
+    goBackTo(allowed);
     return;
   }
-  if (noName) return $("name").focus();
-  if (badPhone) return $("phone").focus();
-  if (noWay) return $("way").querySelector("input").focus();
-  if (noAddress) return $("address").focus();
-
-  const order = new URLSearchParams();
-  order.set(FIELDS.name, name);
-  order.set(FIELDS.phone, phone);
-  order.set(FIELDS.way, way);
-  if (way === "Delivery") order.set(FIELDS.address, address);
-  POPIA.forEach((p, i) => { if (qty[i]) order.set(p.field, qty[i]); });
-  const notes = $("notes").value.trim();
-  if (notes) order.set(FIELDS.notes, notes);
-
+  sending = true;
+  showSteps();
+  $("send-error").hidden = true;
   $("send").disabled = true;
   $("send").textContent = "Sending…";
   const stop = new AbortController();
   const timer = setTimeout(() => stop.abort(), 15000);
   try {
-    // Google doesn't let other websites read its reply, so this only fails when the
-    // connection fails. The WhatsApp step afterwards is the backup.
-    await fetch(FORM_URL, { method: "POST", mode: "no-cors", body: order, signal: stop.signal });
-    showThanks(name);
+    await postOrder(buildOrder(), stop.signal);
+    sent = true;
   } catch {
     $("error-whatsapp").href = whatsappLink();
     $("send-error").hidden = false;
+    scrollTo(0, 0);
   } finally {
     clearTimeout(timer);
+    sending = false;
     $("send").disabled = false;
     $("send").textContent = "Send order";
+    showSteps();
   }
+  if (sent) showThanks();
 });
 
-function showThanks(name) {
-  const { jars, rm } = totals();
-  $("thanks-title").textContent = `Thank you, ${name}!`;
+function showThanks() {
+  forgetJars();
+  fillSummary("thanks");
+  $("title-thanks").textContent = `Thank you, ${details().name}!`;
   $("thanks-whatsapp").href = whatsappLink();
-  $("thanks-jars").textContent = jars.toLocaleString("en-MY");
-  $("thanks-money").textContent = money(rm);
-  fillLines($("thanks-lines"));
-  showWay("thanks");
-  $("thanks-place").textContent = chosenWay() === "Delivery"
-    ? `Delivery to:\n${$("address").value.trim()}`
-    : `Self pick-up at:\n${PICKUP_NAME}\n${PICKUP_ADDRESS}`;
-  $("order").hidden = true;
-  $("thanks").hidden = false;
-  $("bar").classList.add("away");
-  $("thanks").scrollIntoView({ block: "start" });
-  $("thanks-title").focus({ preventScroll: true });
+  show("thanks");
 }
 
 $("again").addEventListener("click", () => {
-  document.querySelectorAll(".card").forEach(card => setQty(card, 0));
+  sent = false;
+  POPIA.forEach((_, i) => setQty(i, 0));
   $("notes").value = "";
-  $("thanks").hidden = true;
-  $("order").hidden = false;
-  $("bar").classList.remove("away");
-  scrollTo(0, 0);
+  replaceStep(1);
+  show(1);
 });
 
-refresh();
-showWay("sum");
+// ----- Start -----
+if (PREVIEW) {
+  $("preview").hidden = false;
+  ["click", "auxclick"].forEach(type => document.addEventListener(type, e => {
+    if (e.target.closest('a[href^="https://wa.me/"]')) e.preventDefault();
+  }));
+}
+loadJars();
+$("kept").hidden = !totals().jars;
+showWay();
+const firstStep = allowedStep(lastStep());
+replaceStep(firstStep);
+show(firstStep, false);
 </script>
 </body>
 </html>
