@@ -176,6 +176,7 @@ h2:focus { outline: none; }
 .thanks-card h2 { margin-top: 12px; color: var(--soft); font: 400 1.9rem/1.12 var(--display); overflow-wrap: anywhere; }
 .thanks-card p { margin-top: 8px; }
 .thanks-card .whatsapp { border: 2px solid var(--soft); }
+.thanks-card .warn { margin-top: 14px; padding: 10px 14px; border-radius: 14px; background: #fff3cf; color: var(--deep); font-weight: 700; }
 .again { display: block; margin: 18px auto 0; }
 footer { padding: 26px 0 24px; color: var(--muted); text-align: center; }
 footer a { display: inline-block; padding: 6px 2px; color: var(--red); font-weight: 600; }
@@ -190,7 +191,7 @@ footer a { display: inline-block; padding: 6px 2px; color: var(--red); font-weig
 .money { color: var(--soft); font: 400 1.7rem/1.1 var(--display); }
 .moves { display: flex; gap: 8px; margin-left: auto; }
 .moves button { min-height: 50px; padding: 0 22px; border: 2px solid var(--soft); border-radius: 999px; background: var(--soft); color: var(--deep); font-weight: 700; }
-.moves #send { padding: 0 18px; }
+.moves #send { padding: 0 18px; background: #11733f; color: #fff; white-space: nowrap; }
 .moves .back { padding: 0 14px; background: none; color: var(--soft); }
 .moves button:disabled { opacity: .55; cursor: default; }
 .bar :focus-visible, .thanks-card :focus-visible { outline-color: #fff; }
@@ -308,11 +309,7 @@ footer a { display: inline-block; padding: 6px 2px; color: var(--red); font-weig
 
   <section class="narrow" data-panel="3" aria-labelledby="title-3" hidden>
     <h2 class="sr" id="title-3" tabindex="-1">Check your order, then send it</h2>
-    <p class="hint">Check everything, then tap <b>Send order</b>.</p>
-    <div class="panel" id="send-error" role="alert" hidden>
-      <p class="error">We couldn't confirm that your order was sent, but it may have gone through. Please don't tap Send order again. Send it to Auntie Annie on WhatsApp instead.</p>
-      <a class="btn whatsapp" id="error-whatsapp" target="_blank" rel="noopener">Send on WhatsApp</a>
-    </div>
+    <p class="hint">Check everything, then tap <b>Send on WhatsApp</b> to confirm your order.</p>
     <div class="panel">
       <div class="head">
         <h3>Your order</h3>
@@ -335,7 +332,7 @@ footer a { display: inline-block; padding: 6px 2px; color: var(--red); font-weig
         <div id="check-notes-row"><dt>Notes</dt><dd id="check-notes"></dd></div>
       </dl>
     </div>
-    <p class="fine">After that, you'll send it to Auntie Annie on WhatsApp too.</p>
+    <p class="fine">WhatsApp opens with your order typed in, ready to send to Auntie Annie.</p>
     <p class="fine" id="sum-fine"></p>
   </section>
 
@@ -343,8 +340,9 @@ footer a { display: inline-block; padding: 6px 2px; color: var(--red); font-weig
     <div class="thanks-card">
       <img src="auntie.webp" width="388" height="525" alt="">
       <h2 id="title-thanks" tabindex="-1"></h2>
-      <p>One last step: tap the green button, then press send in WhatsApp, so Auntie Annie gets your order there too.</p>
-      <a class="btn whatsapp" id="thanks-whatsapp" target="_blank" rel="noopener">Send on WhatsApp</a>
+      <p>WhatsApp is opening with your order typed in. Press <b>send</b> in WhatsApp, so Auntie Annie gets it. If WhatsApp didn't open, tap the green button.</p>
+      <p class="warn" id="thanks-warn" role="alert" hidden>Your order may not have reached Auntie Annie's order list. Please make sure you send it on WhatsApp.</p>
+      <a class="btn whatsapp" id="thanks-whatsapp" target="_blank" rel="noopener">Open WhatsApp</a>
     </div>
     <div class="panel">
       <h3>Your order</h3>
@@ -373,7 +371,7 @@ footer a { display: inline-block; padding: 6px 2px; color: var(--red); font-weig
     <div class="moves">
       <button class="back" id="back" type="button" hidden>Back</button>
       <button id="next" type="button">Next</button>
-      <button id="send" type="button" hidden>Send order</button>
+      <button id="send" type="button" hidden>Send on WhatsApp</button>
     </div>
   </div>
 </div>
@@ -420,11 +418,10 @@ const jarText = n => `${n.toLocaleString("en-MY")} ${n === 1 ? "jar" : "jars"}`;
 
 const qty = POPIA.map(() => 0);
 let step = 1;         // 1, 2, 3 or "thanks"
-let sending = false;
 let sent = false;
 let undoJars = null;
 
-// Next and Send order share the same place. After each step opens, taps on them are
+// Next and Send on WhatsApp share the same place. After each step opens, taps on them are
 // ignored for a moment, so a quick extra tap can't send the order by accident.
 const TAP_PAUSE = 1000;
 let readyAt = 0;
@@ -667,12 +664,11 @@ function showSteps() {
     const now = n === step;
     button.parentElement.className = done ? "done" : now ? "now" : "";
     button.firstElementChild.textContent = done ? "✓" : n;
-    button.disabled = !done || sending;
+    button.disabled = !done;
     button.setAttribute("aria-label", button.dataset.name + (done ? ", done. Go back to this step" : ""));
     if (now) button.setAttribute("aria-current", "step");
     else button.removeAttribute("aria-current");
   });
-  document.querySelectorAll(".change, #back").forEach(button => { button.disabled = sending; });
 }
 
 function show(next, moveFocus = true) {
@@ -719,7 +715,7 @@ function goNext() {
 }
 
 function goBackTo(n) {
-  if (sending || sent) return;
+  if (sent) return;
   const earlier = trail().slice(0, -1).lastIndexOf(n);
   if (earlier >= 0) {
     history.go(earlier - (trail().length - 1));
@@ -731,10 +727,6 @@ function goBackTo(n) {
 
 addEventListener("popstate", () => {
   if (sent) return; // Keep the thank-you screen, so the same order can't be sent twice.
-  if (sending) { // Stay here until we know if the order was sent.
-    history.pushState({ trail: [...trail(), 3] }, "");
-    return;
-  }
   const wanted = lastStep();
   const allowed = allowedStep(wanted);
   if (allowed !== wanted) replaceStep(allowed);
@@ -784,7 +776,6 @@ function showCheck() {
   $("check-phone").textContent = d.phone;
   $("check-notes").textContent = d.notes;
   $("check-notes-row").hidden = !d.notes;
-  $("send-error").hidden = true;
 }
 
 // ----- Sending -----
@@ -793,7 +784,7 @@ function whatsappLink() {
   const d = details();
   const delivery = d.way === "Delivery";
   const text = [
-    "Hi Auntie Annie, this is my popia order:",
+    "Hi Auntie Annie, please confirm my popia order:",
     "",
     ...POPIA.flatMap((p, i) => qty[i] ? [`${qty[i]} x ${label(p)} (${money(qty[i] * p.price)})`] : []),
     "",
@@ -819,48 +810,46 @@ function buildOrder() {
 }
 
 // Google doesn't let other websites read its reply, so this only fails when the
-// connection fails. The WhatsApp step afterwards is the backup.
-function postOrder(order, signal) {
+// connection fails. The WhatsApp message is the backup. keepalive lets the order
+// finish sending even if the phone leaves this page for WhatsApp.
+function postOrder(order) {
   if (PREVIEW) return new Promise(done => setTimeout(done, 600));
-  return fetch(FORM_URL, { method: "POST", mode: "no-cors", body: order, signal });
+  const stop = new AbortController();
+  const timer = setTimeout(() => stop.abort(), 15000);
+  return fetch(FORM_URL, { method: "POST", mode: "no-cors", body: order, keepalive: true, signal: stop.signal })
+    .finally(() => clearTimeout(timer));
 }
 
-$("send").addEventListener("click", async () => {
-  if (sending || sent || step !== 3 || tooSoon()) return;
+// Opens WhatsApp with the order typed in. It must run straight after the tap, or phones
+// may block it. If a new tab isn't allowed, this page goes to WhatsApp instead.
+function openWhatsApp(link) {
+  const win = window.open(link, "_blank");
+  if (win) win.opener = null;
+  else location.href = link;
+}
+
+// Send on WhatsApp: the order goes to the Google Form, the thank-you screen shows, and
+// WhatsApp opens with the order typed in, all from the same tap.
+$("send").addEventListener("click", () => {
+  if (sent || step !== 3 || tooSoon()) return;
   const allowed = allowedStep(3);
   if (allowed !== 3) {
     goBackTo(allowed);
     return;
   }
-  sending = true;
-  showSteps();
-  $("send-error").hidden = true;
-  $("send").disabled = true;
-  $("send").textContent = "Sending…";
-  const stop = new AbortController();
-  const timer = setTimeout(() => stop.abort(), 15000);
-  try {
-    await postOrder(buildOrder(), stop.signal);
-    sent = true;
-  } catch {
-    $("error-whatsapp").href = whatsappLink();
-    $("send-error").hidden = false;
-    scrollTo(0, 0);
-  } finally {
-    clearTimeout(timer);
-    sending = false;
-    $("send").disabled = false;
-    $("send").textContent = "Send order";
-    showSteps();
-  }
-  if (sent) showThanks();
+  sent = true;
+  const link = whatsappLink();
+  postOrder(buildOrder()).catch(() => { $("thanks-warn").hidden = false; });
+  showThanks(link);
+  if (!PREVIEW) openWhatsApp(link);
 });
 
-function showThanks() {
+function showThanks(link) {
   forgetJars();
   fillSummary("thanks");
   $("title-thanks").textContent = `Thank you, ${details().name}!`;
-  $("thanks-whatsapp").href = whatsappLink();
+  $("thanks-whatsapp").href = link;
+  $("thanks-warn").hidden = true;
   show("thanks");
 }
 
