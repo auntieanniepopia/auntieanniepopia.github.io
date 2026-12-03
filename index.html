@@ -389,7 +389,10 @@ const FIELDS = {
 const PICKUP_NAME = "REUNION DINER 團圆饭店";
 const PICKUP_ADDRESS = "Lot 10157 Jalan Pujut 7, Off Pujut-Lutong Road, 98000 Miri, Sarawak";
 const JAR_SIZE = "1000ml jar"; // Every flavour comes in the same jar.
+// The menu, the order summary and the WhatsApp message all follow this order.
 const POPIA = [
+  { name: "Chicken Floss",      type: "",       price: 48, field: "entry.1137415236", img: "chicken-floss",
+    tall: "chicken-floss-tall", realJar: "chicken-floss-jar" },
   { name: "Cheese",             type: "Normal", price: 20, field: "entry.1944269620", img: "cheese-normal" },
   { name: "Cheese",             type: "Roll",   price: 25, field: "entry.1357606717", img: "cheese-roll" },
   { name: "Milk",               type: "Normal", price: 20, field: "entry.1163126934", img: "milk-normal" },
@@ -399,9 +402,7 @@ const POPIA = [
   { name: "Nestum",             type: "Normal", price: 20, field: "entry.1131038149", img: "nestum-normal" },
   { name: "Nestum",             type: "Roll",   price: 25, field: "entry.1205972508", img: "nestum-roll" },
   { name: "Seaweed",            type: "",       price: 22, field: "entry.1311432297", img: "seaweed" },
-  { name: "Salted Egg Seaweed", type: "",       price: 25, field: "entry.344380137",  img: "salted-egg-seaweed" },
-  { name: "Chicken Floss",      type: "",       price: 48, field: "entry.1137415236", img: "chicken-floss",
-    tall: "chicken-floss-tall", realJar: "chicken-floss-jar" }
+  { name: "Salted Egg Seaweed", type: "",       price: 25, field: "entry.344380137",  img: "salted-egg-seaweed" }
 ];
 const MAX_JARS = 999; // The Google Form accepts up to 3 digits.
 const PHONE_OK = /^[+]?[0-9][0-9 -]{8,15}$/; // Same rule as the Google Form.
@@ -429,7 +430,7 @@ const tooSoon = () => performance.now() < readyAt;
 
 // ----- Menu -----
 const choice = (p, i) => `
-  <img src="${p.img}.webp" alt="" ${i > 3 ? 'loading="lazy"' : ""}>
+  <img src="${p.img}.webp" alt="" ${i > 4 ? 'loading="lazy"' : ""}>
   <div>
     <p class="kind">${p.type ? `<span>${p.type}</span>` : ""}<span class="price">${money(p.price)}</span></p>
     <p class="size">${JAR_SIZE}</p>
@@ -439,9 +440,9 @@ const choice = (p, i) => `
 // A popia with a sample jar picture shows it next to the food picture, with the jar size.
 const jarChoice = (p, i) => `
   <div class="photos">
-    <img src="${p.tall}.webp" alt="" loading="lazy">
+    <img src="${p.tall}.webp" alt="" ${i > 4 ? 'loading="lazy"' : ""}>
     <figure>
-      <img src="${p.realJar}.webp" alt="A ${JAR_SIZE} of ${p.name} popia" loading="lazy">
+      <img src="${p.realJar}.webp" alt="A ${JAR_SIZE} of ${p.name} popia" ${i > 4 ? 'loading="lazy"' : ""}>
       <figcaption>Sample jar</figcaption>
     </figure>
   </div>
