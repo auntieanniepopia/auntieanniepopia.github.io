@@ -112,9 +112,9 @@ body[data-step="thanks"] nav { display: none; }
 .card img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 15px; }
 .choice.on img { box-shadow: 0 0 0 3px var(--red); }
 .photos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
-.photos img { aspect-ratio: 3 / 4; }
-.photos figure { position: relative; margin: 0; }
-.photos figcaption { position: absolute; bottom: 8px; left: 8px; padding: 3px 11px; border-radius: 999px; background: rgb(255 253 248 / .94); color: var(--ink); font-size: .88rem; font-weight: 700; }
+.photos img, .pair.tall img { aspect-ratio: 3 / 4; }
+.card figure { position: relative; margin: 0; }
+.card figcaption { position: absolute; bottom: 8px; left: 8px; padding: 3px 11px; border-radius: 999px; background: rgb(255 253 248 / .94); color: var(--ink); font-size: .88rem; font-weight: 700; }
 .kind { display: flex; align-items: baseline; justify-content: space-between; margin: 9px 3px 8px; font-size: 1.1rem; font-weight: 700; }
 .kind .price { color: var(--red); font: 400 1.18rem/1 var(--display); }
 .single .kind { justify-content: center; }
@@ -220,7 +220,8 @@ footer a { display: inline-block; padding: 6px 2px; color: var(--red); font-weig
   .menu { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 42px 22px; }
   .card { grid-column: span 3; padding: 32px 18px 18px; }
   .card.one { grid-column: span 3; }
-  .card.jar-card { grid-column: 2 / span 4; }
+  .card.jar-card { grid-column: span 3; }
+  .card.jar-card:first-child { grid-column: 2 / span 4; }
   .photos { gap: 18px; }
   .photos img { max-height: 360px; }
   .pair { gap: 18px; }
@@ -390,19 +391,22 @@ const PICKUP_NAME = "REUNION DINER 團圆饭店";
 const PICKUP_ADDRESS = "Lot 10157 Jalan Pujut 7, Off Pujut-Lutong Road, 98000 Miri, Sarawak";
 const JAR_SIZE = "1000ml jar"; // Every flavour comes in the same jar.
 // The menu, the order summary and the WhatsApp message all follow this order.
+// jar: a picture of the labelled jar, shown with a "Sample jar" tag. In a Normal/Roll pair
+// it takes the place of the food picture; a single flavour shows food and jar side by side
+// (tall: a portrait food picture for that, otherwise img is trimmed to fit).
 const POPIA = [
   { name: "Chicken Floss",      type: "",       price: 48, field: "entry.1137415236", img: "chicken-floss",
-    tall: "chicken-floss-tall", realJar: "chicken-floss-jar" },
+    tall: "chicken-floss-tall", jar: "jar-chicken-floss" },
   { name: "Cheese",             type: "Normal", price: 20, field: "entry.1944269620", img: "cheese-normal" },
-  { name: "Cheese",             type: "Roll",   price: 25, field: "entry.1357606717", img: "cheese-roll" },
+  { name: "Cheese",             type: "Roll",   price: 25, field: "entry.1357606717", img: "cheese-roll", jar: "jar-cheese-roll" },
   { name: "Milk",               type: "Normal", price: 20, field: "entry.1163126934", img: "milk-normal" },
-  { name: "Milk",               type: "Roll",   price: 25, field: "entry.177223060",  img: "milk-roll" },
+  { name: "Milk",               type: "Roll",   price: 25, field: "entry.177223060",  img: "milk-roll", jar: "jar-milk-roll" },
   { name: "Salted Egg",         type: "Normal", price: 20, field: "entry.1650883294", img: "salted-egg-normal" },
   { name: "Salted Egg",         type: "Roll",   price: 25, field: "entry.1159437698", img: "salted-egg-roll" },
   { name: "Nestum",             type: "Normal", price: 20, field: "entry.1131038149", img: "nestum-normal" },
   { name: "Nestum",             type: "Roll",   price: 25, field: "entry.1205972508", img: "nestum-roll" },
-  { name: "Seaweed",            type: "",       price: 22, field: "entry.1311432297", img: "seaweed" },
-  { name: "Salted Egg Seaweed", type: "",       price: 25, field: "entry.344380137",  img: "salted-egg-seaweed" }
+  { name: "Seaweed",            type: "",       price: 22, field: "entry.1311432297", img: "seaweed", jar: "jar-seaweed" },
+  { name: "Salted Egg Seaweed", type: "",       price: 25, field: "entry.344380137",  img: "salted-egg-seaweed", jar: "jar-salted-egg-seaweed" }
 ];
 const MAX_JARS = 999; // The Google Form accepts up to 3 digits.
 const PHONE_OK = /^[+]?[0-9][0-9 -]{8,15}$/; // Same rule as the Google Form.
@@ -429,22 +433,26 @@ let readyAt = 0;
 const tooSoon = () => performance.now() < readyAt;
 
 // ----- Menu -----
+const lazy = i => i > 4 ? 'loading="lazy"' : "";
+const jarPhoto = (p, i) => `
+  <figure>
+    <img src="${p.jar}.webp" alt="A ${JAR_SIZE} of ${label(p)} popia" ${lazy(i)}>
+    <figcaption>Sample jar</figcaption>
+  </figure>`;
+
 const choice = (p, i) => `
-  <img src="${p.img}.webp" alt="" ${i > 4 ? 'loading="lazy"' : ""}>
+  ${p.jar ? jarPhoto(p, i) : `<img src="${p.img}.webp" alt="" ${lazy(i)}>`}
   <div>
     <p class="kind">${p.type ? `<span>${p.type}</span>` : ""}<span class="price">${money(p.price)}</span></p>
     <p class="size">${JAR_SIZE}</p>
     ${control(p)}
   </div>`;
 
-// A popia with a sample jar picture shows it next to the food picture, with the jar size.
+// A single flavour with a sample jar picture shows it next to the food picture, with the jar size.
 const jarChoice = (p, i) => `
   <div class="photos">
-    <img src="${p.tall}.webp" alt="" ${i > 4 ? 'loading="lazy"' : ""}>
-    <figure>
-      <img src="${p.realJar}.webp" alt="A ${JAR_SIZE} of ${p.name} popia" ${i > 4 ? 'loading="lazy"' : ""}>
-      <figcaption>Sample jar</figcaption>
-    </figure>
+    <img src="${p.tall || p.img}.webp" alt="" ${lazy(i)}>
+    ${jarPhoto(p, i)}
   </div>
   <p class="kind"><span>${JAR_SIZE}</span><span class="price">${money(p.price)}</span></p>
   ${control(p)}`;
@@ -463,12 +471,13 @@ $("menu").innerHTML = [...new Set(POPIA.map(p => p.name))].map(name => {
   const choices = POPIA.map((p, i) => ({ p, i })).filter(c => c.p.name === name);
   const one = choices.length === 1;
   const { p, i } = choices[0];
-  if (one && p.realJar) {
+  if (one && p.jar) {
     return `<article class="card jar-card"><h3 class="plaque">${name}</h3><div class="choice" data-i="${i}">${jarChoice(p, i)}</div></article>`;
   }
+  const tall = choices.some(c => c.p.jar) ? " tall" : ""; // a jar picture needs portrait pictures
   return `<article class="card${one ? " one" : ""}"><h3 class="plaque">${name}</h3>${one
     ? `<div class="choice single" data-i="${i}">${choice(p, i)}</div>`
-    : `<div class="pair">${choices.map(c => `<div class="choice" data-i="${c.i}">${choice(c.p, c.i)}</div>`).join("")}</div>`
+    : `<div class="pair${tall}">${choices.map(c => `<div class="choice" data-i="${c.i}">${choice(c.p, c.i)}</div>`).join("")}</div>`
   }</article>`;
 }).join("");
 
